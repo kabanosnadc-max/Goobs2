@@ -1,0 +1,37 @@
+
+name: Build GoobsLabs Quest APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Fix asset folders
+        run: |
+          mkdir -p assets
+          for f in bark.png goob.glb goobslabsfinal.glb goob_0.png goob_1.jpg grass.png icon.png planks.png rings.png rip_pop.wav; do
+            if [ -f "$f" ]; then
+              mv "$f" assets/
+            fi
+          done
+
+      - name: Build APK
+        run: |
+          chmod +x build.sh
+          bash build.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoobsLabs-Quest-APK
+          path: build/*.apk
+          if-no-files-found: error
